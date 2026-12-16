@@ -1,0 +1,17 @@
+<g>
+  <path fill="url(#crust)" d="M141 393V259L228 254 233 381H226L221 262 148 266 149 393Z"/>
+  <path fill="#efb065" d="M137 309 231 304V312L138 317ZM138 354 234 349V358L138 363Z"/>
+  <path stroke-width="1.4" d="m176 297 19-1m-17 43h15m-38 19 20-1m24-49 14-1"/>
+  <path fill="url(#coat)" d="M379 273Q417 302 377 322Q362 330 346 320L355 284L374 290"/>
+  <path fill="url(#fur)" d="M355 290Q342 277 336 283Q328 281 328 289Q319 292 326 304Q331 313 350 315Z"/>
+  <path fill="url(#coat)" d="M268 266Q284 258 297 277Q304 299 270 301Z"/>
+  <path fill="url(#fur)" d="M268 268Q245 264 244 275Q238 280 245 288Q245 296 271 294Z"/>
+  <path fill="none" stroke-width="1.3" d="M336 283l4 4m-12 2 8 4m24-1-6 26m-75-45 3 20m-38-16h10m-9 10h8"/>
+  <g class="lantern" transform="translate(258 287)" stroke-width="1.8">
+    <path fill="none" d="M-20 26Q-11-25 20 26"/>
+    <path fill="#fff5c3" d="M-22 26H21L18 68H-18Z"/>
+    <path fill="#ffb135" d="M0 64Q-14 57-3 46L0 36Q16 59 0 64Z"/>
+    <path fill="url(#coat)" d="M-26 28l16-15h20l17 15ZM-23 64H23V72H-23Z"/>
+    <path fill="none" d="M-15 28l2 35m28-35-2 35"/>
+  </g>
+</g>

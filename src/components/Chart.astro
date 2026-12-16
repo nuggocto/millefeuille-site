@@ -1,0 +1,150 @@
+---
+interface Props {
+  title: string
+  unit: string
+  max: number
+  rows: { name: string; value: number; before?: number }[]
+  reference?: number
+  decimals?: number
+}
+const { title, unit, max, rows, reference, decimals } = Astro.props
+const width = (value: number) => (value / max) * 100 + '%'
+const format = (n: number) => (decimals === undefined ? String(n) : n.toFixed(decimals))
+---
+
+<figure>
+  <figcaption>
+    <h3>{title}</h3>
+    <span class="note">{unit}</span>
+  </figcaption>
+  <div class="plot mono">
+    <div class="grid" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map(() => (
+        <i />
+      ))}
+      {reference && <b style={{ left: width(reference) }} />}
+    </div>
+    {rows.map((row) => (
+      <div class="row">
+        <span>{row.name}</span>
+        <div>
+          {row.before !== undefined && (
+            <div class="measure before" aria-label="Before">
+              <div>
+                <i style={{ width: width(row.before) }} />
+              </div>
+              {format(row.before)}
+            </div>
+          )}
+          <div class="measure" aria-label={row.before === undefined ? undefined : 'After'}>
+            <div>
+              <i style={{ width: width(row.value) }} />
+            </div>
+            {format(row.value)}
+          </div>
+        </div>
+      </div>
+    ))}
+    <div class="axis" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span>{(max * i) / 4}</span>
+      ))}
+    </div>
+  </div>
+  <div class="note">
+    <slot />
+  </div>
+</figure>
+<style>
+  figure {
+    --name: 100px;
+    --value: 70px;
+    min-width: 0;
+  }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 5px 16px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--edge);
+    padding-bottom: 14px;
+  }
+  .plot {
+    position: relative;
+    margin: 24px 0 18px;
+  }
+  .grid,
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+  .grid {
+    position: absolute;
+    inset: 0 var(--value) 31px var(--name);
+    pointer-events: none;
+  }
+  .grid i {
+    border-left: 1px dashed var(--edge);
+    opacity: .7;
+  }
+  .grid b {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    border-left: 2px dashed var(--ink);
+  }
+  .axis {
+    margin: 10px var(--value) 0 var(--name);
+  }
+  .axis span {
+    width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--name) 1fr;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .row span {
+    line-height: 1.25;
+    padding-right: 8px;
+  }
+  .measure {
+    display: grid;
+    grid-template-columns: 1fr var(--value);
+    align-items: center;
+    text-align: right;
+  }
+  .measure i {
+    display: block;
+    height: 13px;
+    background: var(--bar);
+    position: relative;
+    border-radius: 2px 3px 1px 2px;
+  }
+  .before i {
+    background: var(--gold);
+  }
+  @media (max-width: 1150px) {
+    figure {
+      --name: 80px;
+      --value: 62px;
+    }
+  }
+  @media (max-width: 410px) {
+    figure {
+      --name: 68px;
+      --value: 54px;
+    }
+  }
+  @media (max-width: 310px) {
+    .axis span:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+const { remote } = Astro.props
+---
+
+<svg class="overworld" aria-hidden="true" viewBox="0 0 310 112" fill="none"
+  stroke="#2b3850" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+  <g color="var(--muted)">
+    <use href="#aster" transform="translate(60 26) rotate(-17) scale(.5)" />
+    <use href="#aster" transform="translate(100 50) rotate(15) scale(.33)" />
+    <use href="#aster" transform="translate(242 45) rotate(8) scale(.6)" />
+    <use href="#spark" x="30" y="58" />
+    <use href="#spark" x="85" y="12" />
+    <use href="#spark" x="199" y="22" />
+    <use href="#spark" x="270" y="77" />
+  </g>
+  <g filter="url(#pen)">
+    <path d="M56 112Q82 68 159 69Q218 69 255 112" fill="url(#meadow)" />
+    <path d="M79 93Q138 126 222 94L235 101Q171 130 67 103Z" fill="#ffe1a0" />
+    <path d="M76 98q19 10 54 12m91-10-44 10m-9-21 19-1m-86 2h6" stroke-width=".9" />
+    <use href="#grass" x="125" y="91" />
+    <use href="#grass" x="87" y="87" />
+    <use href="#grass" x="216" y="89" />
+    <use href="#bloom" transform="translate(199 85) rotate(13) scale(.8)" />
+    <g class="cottage">
+      <path d="M128 46 154 18 179 41 182 80 125 82Z" fill="url(#linen)" />
+      <path d="M162 32V15h10v23Z" fill="#da9f6b" />
+      <path d="M117 49Q143 31 153 12Q161 25 189 46L182 49 154 25 125 51Z"
+        fill={remote ? 'url(#coat)' : '#df7c62'} />
+      <path d="M146 81V66q6-13 15-2l1 16Z" fill="#dfae78" />
+      <path d="M132 57h9v10h-9ZM166 56h9V66h-9Z" fill="#ffdb78" />
+      <circle cx="154" cy="43" r="6" fill="url(#silk)" />
+      <path d="M154 38v10m-5-5h10m-28 33 4-2m0 4 4-2m42-32-14-12m-5 34 1 11m4-58h4" stroke-width="1" />
+    </g>
+  </g>
+  {remote && <path class="download" d="M149 14h13l-1 24 11-2-18 20-16-18 11 1Z" fill="url(#coat)" />}
+  <path class="zap" d="M151 9h20l-13 24 16-2-35 42 10-28-15 2Z" fill="url(#silk)" />
+</svg>

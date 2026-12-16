@@ -1,0 +1,248 @@
+---
+import Icon from './Icon.astro'
+import Vignette from './Vignette.astro'
+---
+
+<section id="tui" class="band tint">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="label">
+          <Icon name="terminal" />
+          millefeuille-tui
+        </div>
+        <h2>The kitchen</h2>
+      </div>
+      <Vignette motif="pastry" />
+      <p>
+        The read-only terminal shows how far a write has traveled. Pick a scene to see how Mille reacts
+        to the local node.
+      </p>
+    </div>
+    <div class="tabs" aria-label="Kitchen scenes">
+      {['Idle', 'Stacking', 'Compacting', 'Alert', 'Sleeping'].map((scene, i) => (
+        <button aria-pressed={i === 1}>{scene}</button>
+      ))}
+      <button id="motion">Pause</button>
+    </div>
+    <div class="frame monitor mono">
+      <div class="topline">
+        <b>≡ MILLEFEUILLE</b>
+        <span id="health">HEALTHY</span>
+        <span id="poll"></span>
+      </div>
+      <div class="screen">
+        <fieldset>
+          <legend>Mille’s Kitchen</legend>
+          <canvas width="104" height="44" aria-label="Pixel marmot and three pastry trays"></canvas>
+          <div id="caption" role="status">
+            Stacking fresh layers
+          </div>
+          <div class="readout">
+            16,384 blocks · 64 MiB
+            <br />
+            Epoch 8 · Segments 6..9
+            <br />
+            Checkpoint 4 · seq 28
+          </div>
+        </fieldset>
+        <div class="telemetry">
+          <fieldset>
+            <legend>Frontiers &amp; Throughput</legend>
+            {['Accepted', 'OS-written', 'Durable'].map((name) => (
+              <div class="meter">
+                {name}
+                <div>
+                  <i></i>
+                </div>
+                <b></b>
+              </div>
+            ))}
+            <div id="lag"></div>
+            <div class="throughput">
+              Durable / poll <span id="tui-spark"></span>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Capacity</legend>
+            <span id="space"></span>
+          </fieldset>
+          <fieldset>
+            <legend>Compaction &amp; Snapshots</legend>
+            <span id="compaction"></span>
+            <div>2/16 snapshots · #7 #19</div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      Simulated telemetry · The five poses follow{' '}
+      <a href="https://github.com/nuggocto/millefeuille/blob/shrek/src/tui/mille.zig">mille.zig</a>. Run{' '}
+      <code>mise run demo</code> in the engine checkout to try the terminal.
+    </p>
+  </div>
+</section>
+<script src="../scripts/kitchen.ts"></script>
+<style>
+  .tabs {
+    gap: 10px;
+  }
+  #motion {
+    margin-left: auto;
+  }
+  .monitor {
+    margin: 24px 0 18px;
+    color: #fffaf0;
+    padding: 32px;
+    --term: #172945;
+    background: var(--term);
+  }
+  .topline,
+  .throughput {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .topline {
+    margin-bottom: 14px;
+  }
+  .topline b,
+  legend,
+  #caption,
+  #lag {
+    color: #ffce63;
+  }
+  #health {
+    padding-inline: 8px;
+    background: #b7d6b7;
+    color: var(--term);
+  }
+  .alert #health {
+    background: #ff9580;
+  }
+  #poll {
+    margin-left: auto;
+  }
+  .screen {
+    display: grid;
+    grid-template-columns: 44fr 56fr;
+    gap: 14px;
+  }
+  fieldset {
+    border: 1px solid #778fab;
+    border-radius: 4px;
+    margin: 0;
+    padding: 16px 21px;
+    min-width: 0;
+  }
+  legend {
+    padding-inline: 8px;
+  }
+  canvas {
+    width: min(90%, 320px);
+    display: block;
+    image-rendering: pixelated;
+    margin: 29px auto 24px;
+  }
+  #caption,
+  .readout {
+    text-align: center;
+  }
+  .readout {
+    border-top: 1px dashed #778fab;
+    padding-top: 16px;
+    margin-top: 20px;
+    color: #c3d6e8;
+  }
+  .telemetry {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .meter {
+    display: grid;
+    grid-template-columns: 90px 1fr 54px;
+    align-items: center;
+    gap: 10px;
+    color: #b5d5e5;
+  }
+  .meter:nth-of-type(2) {
+    color: #edc783;
+  }
+  .meter:nth-of-type(3) {
+    color: #b7d6b7;
+  }
+  .meter div {
+    background: #364966;
+  }
+  .meter i {
+    display: block;
+    height: 12px;
+    background: currentColor;
+  }
+  .meter b {
+    text-align: right;
+  }
+  #lag {
+    margin-block: 10px;
+  }
+  #tui-spark {
+    color: #b7d6b7;
+  }
+  .sleeping .telemetry,
+  .sleeping .readout {
+    display: none;
+  }
+  .sleeping .screen {
+    grid-template-columns: 1fr;
+    min-height: 340px;
+  }
+  @media (max-width: 800px) {
+    .screen {
+      grid-template-columns: 1fr;
+    }
+    .monitor {
+      padding: 22px 16px;
+    }
+    fieldset {
+      padding: 14px;
+    }
+    .tabs button {
+      padding: 7px 10px;
+    }
+    #motion,
+    #poll {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tabs button {
+      padding-inline: 4px;
+    }
+    .topline {
+      gap: 8px 12px;
+    }
+  }
+  @media (max-width: 400px) {
+    .meter {
+      grid-template-columns: 80px 1fr 40px;
+    }
+    .monitor {
+      padding: 20px 10px;
+    }
+    .telemetry {
+      overflow-wrap: anywhere;
+    }
+  }
+  @media (max-width: 330px) {
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

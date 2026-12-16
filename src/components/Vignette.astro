@@ -1,0 +1,62 @@
+---
+interface Props {
+  motif: 'comet' | 'pastry' | 'telescope' | 'planet' | 'letter'
+}
+const { motif } = Astro.props
+---
+
+<svg class="vignette" viewBox="0 0 112 112" aria-hidden="true" color="var(--muted)"
+  fill="none" stroke="#283951" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <use href="#spark" x="16" y="46" />
+  <use href="#spark" x="91" y="82" />
+  <g filter="url(#pen)">
+    {motif === 'comet' && (
+      <>
+        <path d="M37 67Q59 25 102 17Q76 26 49 69Z" stroke="none" fill="url(#silk)" />
+        <path d="M41 62Q50 42 79 25M53 68Q66 44 87 36M81 47l-7 7" stroke="currentColor" stroke-width="1.5" />
+        <use href="#aster" transform="translate(36 74) rotate(17) scale(1.35)" />
+        <use href="#aster" transform="translate(38 24) rotate(-17) scale(.43)" />
+      </>
+    )}
+    {motif === 'pastry' && (
+      <g transform="rotate(-8 52 60)">
+        <path d="M11 79Q54 73 98 78Q82 91 56 89Q23 88 11 79Z" fill="url(#coat)" />
+        <path d="M20 74L22 40Q54 37 89 41V74Q62 80 20 74Z" fill="url(#crust)" />
+        <path d="M22 48Q55 52 89 48V56Q54 59 22 56ZM20 63Q51 66 89 62V69Q57 72 20 69Z" fill="#fff3cd" stroke-width="1.5"/>
+        <path d="M20 40 33 32 80 33 90 40Q55 46 20 40Z" fill="#fff9e9" />
+        <path d="M34 38 41 34m4 6 8-7m4 7 7-6m4 6 6-5" stroke-width="1.3"/>
+        <use href="#aster" transform="translate(83 18) scale(.52)" />
+      </g>
+    )}
+    {motif === 'telescope' && (
+      <>
+        <path d="M31 99 53 53 79 96M52 56 55 94" stroke="currentColor" stroke-width="3" />
+        <circle cx="53" cy="54" r="6" fill="url(#silk)" />
+        <g transform="rotate(-26 54 45)">
+          <path d="M14 42h20v8H14Z" fill="url(#silk)" />
+          <path d="M27 37 94 32 94 59 27 53Z" fill="url(#coat)" />
+          <path d="M44 36h8v19h-8ZM82 33l8-1v26l-8-1Z" fill="url(#silk)" />
+          <ellipse cx="94" cy="45" rx="4" ry="14" fill="url(#linen)" />
+        </g>
+        <use href="#aster" transform="translate(39 19) rotate(17) scale(.62)" />
+      </>
+    )}
+    {motif === 'planet' && (
+      <g transform="rotate(-25 56 56)">
+        <circle cx="56" cy="56" r="31" fill="url(#coat)" />
+        <path d="M28 42Q54 62 84 42M32 36Q52 53 77 36M34 76Q54 83 78 75" stroke="#ffedb3" />
+        <path d="M26 50C-51 76 170 76 86 48C154 86-44 83 26 50Z" fill="url(#silk)" />
+        <use href="#aster" transform="translate(95 26) scale(.6)" />
+      </g>
+    )}
+    {motif === 'letter' && (
+      <g transform="rotate(-15 55 60)">
+        <path d="M21 39H93L90 86H19Z" fill="url(#linen)" />
+        <path d="M20 85 48 59M90 85 67 59M21 39 56 66 93 39" />
+        <use href="#aster" transform="translate(56 63) rotate(20) scale(.73)" />
+        <path d="M11 56H1m9 12H5" stroke="currentColor" />
+        <use href="#aster" transform="translate(39 19) scale(.45)" />
+      </g>
+    )}
+  </g>
+</svg>

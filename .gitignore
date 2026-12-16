@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+src/hero.svg
+src/lost.svg
+review/

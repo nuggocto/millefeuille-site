@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro'
+import '../styles/global.css'
+const { lost = false } = Astro.props
+const title = lost ? 'ObjectNotFound · Millefeuille' : 'Millefeuille · SQLite on ephemeral disks'
+const description =
+  'A 4 KiB block engine and SQLite VFS written in Zig. Replay five disk wipes and see which commits survived on Cloudflare R2.'
+const url = new URL(Astro.url.pathname, Astro.site)
+const image = new URL('/og.png', Astro.site)
+const git = 'https://github.com/nuggocto/millefeuille'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Millefeuille" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Mille checks a ledger on a tiny pastry planet under an R2 satellite."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta
+      name="twitter:image:alt"
+      content="Mille checks a ledger on a tiny pastry planet under an R2 satellite."
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap hud">
+        <a class="brand" href="/">
+          <img src="/mille.svg" width="46" height="48" alt="" />
+          Millefeuille
+        </a>
+        <span class="life mono">
+          <span aria-hidden="true">
+            {[1, 2, 3].map(() => (
+              <Icon name="star" />
+            ))}
+          </span>
+          RPO = 0
+        </span>
+        <nav aria-label="Sections">
+          <a href="/#drill" aria-keyshortcuts="Alt+a" title="Alt+A">
+            <kbd aria-hidden="true">A</kbd> Wipe drill
+          </a>
+          <a href="/#tui" aria-keyshortcuts="Alt+b" title="Alt+B">
+            <kbd aria-hidden="true">B</kbd> TUI demo
+          </a>
+          <a href="/#benchmarks" aria-keyshortcuts="Alt+c" title="Alt+C">
+            <kbd aria-hidden="true">C</kbd> Benchmarks
+          </a>
+          <a href="/#architecture" aria-keyshortcuts="Alt+d" title="Alt+D">
+            <kbd aria-hidden="true">D</kbd> How it works
+          </a>
+        </nav>
+        <a class="github" href={git} aria-label="Millefeuille on GitHub">
+          <Icon name="github" />
+          <span>GitHub ↗</span>
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="/" class="brand">
+          <img src="/mille.svg" width="40" height="42" alt="" />
+          Millefeuille
+        </a>
+        <div class="mono">
+          <a href={git}>GitHub ↗</a>
+          <a href={git + '/blob/shrek/docs/book.md'}>Book ↗</a>
+          <a href={git + '/tree/shrek/docs/decisions'}>ADRs ↗</a>
+          <a href="#main">Top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const shortcuts = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav a[aria-keyshortcuts]'))
+      document.addEventListener('keydown', (event) => {
+        if (!event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+        if (event.repeat || event.defaultPrevented || event.isComposing) return
+        if ((event.target as Element).closest('input,textarea,select,[contenteditable]')) return
+        const key = 'Alt+' + event.key.toLowerCase()
+        const shortcut = shortcuts.find((link) => link.getAttribute('aria-keyshortcuts') === key)
+        if (!shortcut) return
+        event.preventDefault()
+        shortcut.click()
+      })
+    </script>
+  </body>
+</html>

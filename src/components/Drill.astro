@@ -1,0 +1,385 @@
+---
+import data from '../data/benchmarks.json'
+import Icon from './Icon.astro'
+import Dialogue from './Dialogue.astro'
+import Overworld from './Overworld.astro'
+import Vignette from './Vignette.astro'
+const [mf, ...competitors] = data.live_r2_container_shootout
+---
+
+<section id="drill" class="band wrap">
+  <div class="section-head">
+    <div>
+      <div class="label">
+        <Icon name="bolt" />
+        Interactive replay
+      </div>
+      <h2>Wipe drill</h2>
+    </div>
+    <Vignette motif="comet" />
+    <p>
+      Kill the container and wipe its disk. R2 stays intact. How many of {mf.acknowledged} acknowledged
+      SQLite commits can the next authorized owner recover?
+    </p>
+  </div>
+  <div class="frame cartridge" data-count={mf.acknowledged}>
+    <div class="status mono">
+      <span>SEED 1 · R2 / weur</span>
+      <span id="acks">0 / {mf.acknowledged} commits</span>
+      <span id="kills">0 / {mf.wipes} wipes</span>
+    </div>
+    <div class="progress" aria-hidden="true">
+      {Array.from({ length: mf.acknowledged }, () => (
+        <i />
+      ))}
+    </div>
+    <label class="picker mono">
+      Litestream settings
+      <select id="opponent" aria-label="Litestream sync interval and write pace">
+        {competitors.map((c, i) => (
+          <option value={i} selected={i === 1} data-integrity={c.integrity}>
+            {c.mode.startsWith('default') ? '1 s default' : '100 ms aggressive'} ·{' '}
+            {c.mode.endsWith('burst') ? 'burst' : 'paced'}
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="duel">
+      <article>
+        <h3>Millefeuille</h3>
+        <div class="note">One owner · Exclusive WAL + FULL</div>
+        <Overworld remote />
+        <div class="score mono">
+          <span>
+            Disk <b id="disk">0</b>
+          </span>
+          <span>
+            R2 <b id="r2">0</b>
+          </span>
+        </div>
+        <div id="winner" class="result" hidden>
+          {mf.recovered}/{mf.acknowledged} recovered · {mf.lost} lost
+        </div>
+      </article>
+      <article>
+        <h3>Litestream v{data.environment.litestream}</h3>
+        <div class="note" id="mode">
+          1 s · paced
+        </div>
+        <Overworld remote={false} />
+        <div class="score mono">
+          <span id="async-disk">Local WAL</span>
+          <span id="async-r2">Async R2</span>
+        </div>
+        {competitors.map((c) => (
+          <div class="result loss" hidden>
+            {c.recovered}/{c.acknowledged} recovered · {c.lost} lost
+          </div>
+        ))}
+      </article>
+    </div>
+    <div id="event" class="mono" role="status">
+      Ready. First wipe after commit 9.
+    </div>
+    <div class="buttons">
+      <button class="button primary" id="play">
+        <Icon name="play" />
+        <Icon name="pause" />
+        <span>Play</span>
+      </button>
+      <button class="button" id="step">
+        <Icon name="step" />
+        Step
+      </button>
+      <button class="button danger" id="wipe">
+        <Icon name="bolt" />
+        Trigger wipe
+      </button>
+      <button class="button" id="reset">
+        <Icon name="reset" />
+        Reset
+      </button>
+    </div>
+  </div>
+  <p class="note drill-note">
+    Recorded on live Cloudflare R2. Replay time is compressed. Trigger wipe jumps to the next recorded
+    kill. Litestream totals appear at the finish because the run only recorded aggregate losses.
+  </p>
+  <details>
+    <summary>Compare all five recorded runs</summary>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>Recovered</th>
+            <th>Lost</th>
+            <th>Integrity</th>
+            <th>Restore (s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.live_r2_container_shootout.map((run, i) => (
+            <tr>
+              <th>{['Millefeuille', '1 s burst', '1 s paced', '100 ms burst', '100 ms paced'][i]}</th>
+              <td>
+                {run.recovered}/{run.acknowledged}
+              </td>
+              <td>{run.lost}</td>
+              <td>{run.integrity.replace('_', ' ')}</td>
+              <td>{run.cold_restore_s}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Each run killed the container (<code>docker rm -f</code>) after rows 9, 10, 20, 37, and 40 against
+      the same R2 bucket. Paced writes ran 200 ms apart. Burst writes ran back to back.
+      Millefeuille’s restore time is the median across the {mf.wipes} wipes.
+    </p>
+  </details>
+  <Dialogue>
+    SQLite commits locally while Litestream copies changes asynchronously. A hard kill can interrupt
+    the upload before it reaches R2. Millefeuille waits for R2 to accept the new <code>head</code>.
+    Its median commit took <strong>{mf.commit_p50_ms} ms</strong> in this drill.
+  </Dialogue>
+</section>
+<script src="../scripts/drill.ts"></script>
+<style>
+  .cartridge {
+    background: none;
+    padding: 30px 34px;
+    border-color: var(--edge);
+  }
+  .status,
+  .score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 22px;
+    position: relative;
+    min-height: 16px;
+  }
+  .progress::before {
+    content: '';
+    position: absolute;
+    inset-inline: 1px;
+    border-top: 1px dashed var(--edge);
+    z-index: -1;
+  }
+  .progress i {
+    width: min(1.2vw, 11px);
+    aspect-ratio: 1;
+    background: var(--paper);
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+  }
+  .progress .filled {
+    background: var(--bar);
+    border-color: var(--blue);
+  }
+  .progress .kill {
+    border-radius: 1px;
+    border-color: var(--red);
+    transform: rotate(45deg);
+  }
+  .progress .filled.kill {
+    background: var(--red);
+  }
+  .picker {
+    display: flex;
+    justify-content: end;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .picker select {
+    margin: 0;
+  }
+  .duel {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  article {
+    background: var(--sky);
+    border-radius: 9px 5px 12px 6px;
+    text-align: center;
+    padding-top: 18px;
+    min-width: 0;
+  }
+  article .note,
+  select {
+    margin: 6px auto 0;
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+  select {
+    border-width: 1px;
+    min-height: 44px;
+    max-width: 95%;
+  }
+  .score {
+    padding: 12px 20px;
+    border-top: 1px solid var(--edge);
+    justify-content: space-around;
+  }
+  .result {
+    background: var(--button);
+    color: var(--on-button);
+    font-weight: 700;
+    padding: 10px;
+  }
+  .loss {
+    background: var(--red);
+    color: var(--paper);
+  }
+  article :global(.overworld) {
+    display: block;
+    width: min(100%, 430px);
+    margin: auto;
+  }
+  #play:not(.playing) :global(svg:nth-child(2)),
+  #play.playing :global(svg:first-child) {
+    display: none;
+  }
+  #play {
+    min-width: 118px;
+  }
+  .cartridge :global(.zap),
+  .wiped :global(.cottage),
+  .restoring :global(.cottage),
+  .cartridge :global(.download) {
+    display: none;
+  }
+  .wiped :global(.zap),
+  .restoring :global(.download) {
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wiped :global(.zap) {
+      animation: strike .3s ease-out;
+    }
+    .restoring :global(.download) {
+      animation: download 1.2s ease-out infinite;
+    }
+    @keyframes strike {
+      from {
+        transform: translateY(-28px);
+      }
+    }
+    @keyframes download {
+      from {
+        transform: translateY(-10px);
+      }
+      to {
+        transform: translateY(6px);
+      }
+    }
+  }
+  #event {
+    color: var(--ink);
+    text-align: center;
+    padding: 22px 0;
+  }
+  .buttons {
+    justify-content: center;
+  }
+  .danger {
+    color: var(--red);
+  }
+  .drill-note {
+    margin: 22px 0;
+  }
+  @media (max-width: 700px) {
+    .cartridge {
+      padding: 22px 16px;
+    }
+    .duel {
+      gap: 8px;
+    }
+    .progress {
+      gap: 1px;
+      margin-bottom: 12px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .button {
+      padding: 7px 3px;
+      gap: 4px;
+      font-size: var(--fs-small);
+    }
+    #play { min-width: 0; }
+    .score {
+      padding: 10px;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .status {
+      justify-content: space-around;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+    }
+    article .note,
+    select {
+      margin-bottom: 12px;
+    }
+    article :global(.overworld) {
+      margin: auto auto 0;
+    }
+    .picker {
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .picker select {
+      max-width: 100%;
+      margin-bottom: 0;
+    }
+    .duel h3 {
+      font: 600 var(--fs-small)/1.4 var(--mono);
+    }
+    article h3 {
+      overflow-wrap: anywhere;
+      padding-inline: 4px;
+    }
+    #event {
+      display: grid;
+      place-items: center;
+      min-height: 92px;
+      padding: 12px 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .status { gap: 2px 8px; }
+    .status span:first-child { width: 100%; text-align: center; }
+    .cartridge { padding: 16px 10px; }
+    .progress { margin: 10px 0; }
+    .result {
+      padding: 8px 4px;
+      font-size: var(--fs-small);
+      text-wrap: balance;
+    }
+  }
+  @media (max-width: 335px) {
+    .cartridge { padding-inline: 6px; }
+    .buttons { gap: 8px; }
+    .score { padding-inline: 2px; }
+    .picker select { padding-inline: 3px; }
+  }
+</style>

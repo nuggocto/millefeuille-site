@@ -1,0 +1,475 @@
+---
+import data from '../data/benchmarks.json'
+import Dialogue from './Dialogue.astro'
+import Icon from './Icon.astro'
+import Vignette from './Vignette.astro'
+const repo = 'https://github.com/nuggocto/millefeuille'
+const decisions = repo + '/blob/shrek/docs/decisions/'
+const { deterministic_fault_campaign: fault, live_r2_zombie_fencing: fence } = data
+const [drill] = data.live_r2_container_shootout
+const giga = data.live_r2_sqlite_tiers.at(-1)!
+const { live_r2_saturation: [single], live_r2_giga_endurance: endurance } = data.group_commit_scaling
+const num = (n: number) => n.toLocaleString('en-US')
+const story = [
+  [
+    'Started local',
+    'Millefeuille started as a log of 4 KiB blocks, written in Zig with zero C dependencies in the core engine. It tracks when each write reaches the OS and when it becomes durable. Crash tests check that recovery keeps every flushed write.',
+  ],
+  [
+    'Node, NBD & TUI',
+    'A local node serializes requests over a Unix socket. An NBD frontend exposes the volume as a block device. The read-only terminal uses libvaxis to show write progress and compaction as they happen.',
+  ],
+  [
+    'Moved durability to R2',
+    'What if a crash wipes the entire disk? The VFS connects libsqlite3 to a remote volume. A conditional PUT publishes each batch on R2 before SQLite reports success.',
+  ],
+  [
+    'Fixed what broke at scale',
+    'A sparse Merkle tree lets the engine rehash only changed paths. A bounded cache spills cold blocks to disk. Fault tests caught a compaction race, and moving deletes to a background queue kept cleanup off the commit path.',
+  ],
+]
+const pros = [
+  [
+    'Zero lost acknowledged commits (RPO = 0)',
+    'After a local disk wipe, recovery keeps every acknowledged SQLite commit if the R2 objects survive. This requires one authorized owner at a time and exclusive WAL + FULL.',
+  ],
+  [
+    'No database server',
+    'The application runs libsqlite3 in its own Linux container. R2 stores the volume and checks each conditional update.',
+  ],
+  [
+    'Stale writer fencing',
+    `Once a new owner claims the volume, the old owner’s ETag no longer matches. R2 rejected ${fence.zombie_rejected} of ${fence.zombie_attempts} stale updates with HTTP 412.`,
+  ],
+  [
+    'Group commit',
+    `One owner batched raw block flushes from ${endurance.workers} concurrent workers and sustained ${endurance.flushes_per_s.toFixed(1)} flushes/s over ${num(endurance.flushes)} flushes. SQLite used a single writer in a separate test.`,
+  ],
+  [
+    'Bounded cache and fault testing',
+    `Giga used a ${(giga.cache_bytes!) / 1048576} MiB foreground cache for ${giga.live_mib.toFixed(1)} MiB of live blocks. In a separate 32-block mock workload, the engine lost ${num(fault.lost_acks)} acknowledged flushes across ${num(fault.seeds)} seeds.`,
+  ],
+]
+const cons = [
+  [
+    'Network latency',
+    `On the test connection, a single worker’s raw flush took ${single.p50_ms.toFixed(1)} ms at the median. The median SQLite commit in the container drill took ${drill.commit_p50_ms} ms.`,
+  ],
+  [
+    'Single-writer ownership',
+    'SQLite runs in locking_mode=EXCLUSIVE. One owner holds head at a time, with no built-in multi-region writers or hot read replicas.',
+  ],
+  [
+    'Upload traffic',
+    `In format v3, each head update resends retained inline deltas (up to 256 KiB by default) until compaction covers them. Giga’s ${num(Math.round(giga.uploaded_mib!))} MiB of uploads also included new compaction bases. R2 charges $0 for bandwidth and bills separately for requests and storage.`,
+  ],
+  [
+    'Availability follows object storage',
+    'If R2 is unreachable, commits wait or fail. There is no local-only degraded write mode.',
+  ],
+  [
+    'External failover supervisor',
+    'Millefeuille fences a stale writer on R2, but your orchestrator still decides when to start the replacement container.',
+  ],
+]
+const alternatives = [
+  [
+    'Litestream',
+    'SQLite commits to local disk while Litestream copies WAL changes asynchronously. A hard kill and disk wipe can lose changes that have yet to reach R2. Millefeuille waits for R2 before acknowledging a commit.',
+  ],
+  [
+    'Cloudflare D1 or Durable Objects',
+    'D1 provides managed SQL. Durable Objects pair application code with per-object storage. Millefeuille runs libsqlite3 in a Linux container with a bucket you control. Cloudflare Containers have ephemeral disks by default.',
+  ],
+  [
+    'Turso embedded replicas',
+    'Reads use a local replica and writes go to a remote primary. A replica can lag until it syncs. With Millefeuille, you manage read distribution yourself.',
+  ],
+  [
+    'SlateDB',
+    'SlateDB is an embedded key-value store built on object storage. Millefeuille exposes a 4 KiB block volume and a SQLite VFS.',
+  ],
+  [
+    'R2 FUSE mounts',
+    'A mount lets applications use file paths for bucket objects. For SQLite, check how the mount handles locking and fsync. Millefeuille implements sync in the VFS and uses exclusive locking.',
+  ],
+]
+---
+
+<section class="band tint" id="architecture">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="label">
+          <Icon name="layers" />
+          Design notes
+        </div>
+        <h2>How it works</h2>
+      </div>
+      <Vignette motif="planet" />
+      <p>
+        Can a Linux container lose its entire disk and still keep every SQLite commit it acknowledged?
+        Millefeuille started as a way to learn what a conditional PUT could guarantee.
+      </p>
+    </div>
+    <div class="map">
+      <article>
+        <h3>Local block engine</h3>
+        <div class="layer mono">NBD → Unix socket → local node</div>
+        <div class="layer mono">4 KiB blocks · copy-on-write map</div>
+        <div class="layer mono">Append-only segments · manifest.mf</div>
+        <p>
+          Each record has a CRC32C checksum. A BLAKE3 seal protects a finished segment. Four manifest
+          copies record how far the volume committed.
+        </p>
+        <a href={decisions + '0001-commit-evidence.md'}>How commit evidence works ↗</a>
+      </article>
+      <article>
+        <h3>Remote SQLite volume</h3>
+        <div class="layer mono">SQLite → VFS → remote volume</div>
+        <div class="layer mono">Sparse Merkle tree · bounded LRU cache</div>
+        <div class="layer mono">R2 · base + inline/external deltas → head</div>
+        <p>
+          If a delta fits in the space left in <code>head</code>’s 256 KiB inline budget, one
+          conditional PUT publishes the commit in one round trip. Otherwise the engine uploads an
+          external delta, then updates <code>head</code> with <code>If-Match</code> (two PUTs).
+        </p>
+        <a href={decisions + '0019-inline-head-single-rtt-commits.md'}>
+          How 1-RTT inline head works ↗
+        </a>
+      </article>
+    </div>
+    <div class="experiment frame">
+      <div>
+        <h3>Which writes survive a crash?</h3>
+        <p>Write twice, flush, then write once more and crash the local engine.</p>
+      </div>
+      <div>
+        <div class="buttons">
+          <button class="button" id="write">
+            Write
+          </button>
+          <button class="button primary" id="flush">
+            Flush
+          </button>
+          <button class="button" id="crash">
+            Crash
+          </button>
+        </div>
+        <p class="mono" role="status" id="local-state">
+          Visible 0 · Durable 0
+        </p>
+      </div>
+    </div>
+    <details>
+      <summary>What can recovery discard?</summary>
+      <p>
+        A completed OS write becomes visible. A flush syncs the files, any new directory entries and the
+        commit evidence. After a crash, recovery checks the committed data before trimming an uncommitted
+        tail. If a committed extent is corrupt, the engine stops with <code>Corrupt</code>. A failed sync
+        blocks new writes until recovery.
+      </p>
+    </details>
+    <details>
+      <summary>Why keep old layers?</summary>
+      <p>
+        A millefeuille is a pastry with a thousand layers. The storage engine keeps separate layers too.
+        Snapshots share map pages until a write changes them. Compaction checks each old address and
+        sequence again before moving a block, so a newer write wins. A reader or snapshot can keep the
+        old segment alive.
+      </p>
+    </details>
+    <details>
+      <summary>What happens when the disk fills up?</summary>
+      <p>
+        The engine sets aside space for recovery and compaction. It warns at 80% and refuses writes at
+        90%, or earlier if the reserve needs the room. A snapshot can still pin bytes that look like
+        garbage.
+      </p>
+    </details>
+    <details>
+      <summary>Can a follower take over?</summary>
+      <p>
+        In the local replication lab, <code>LocalPlusOne</code> waits for both the source and a follower
+        to persist the write. Migration checks that their images agree and fences the old source before
+        promotion. A remote volume uses a separate protocol. Once a supervisor confirms that the writer
+        stopped, the next owner claims a new epoch on R2.
+      </p>
+    </details>
+    <details>
+      <summary>Why did the remote format change?</summary>
+      <p>
+        Version 1 hashed the entire volume on every commit. Version 2 rehashed only the paths that
+        changed, but even a small commit still needed a separate commit object. Version 3 puts the
+        descriptor and small deltas in <code>head</code>. Each inline delta saves a GET during cold
+        recovery. Set <code>max_inline_head_bytes</code> to zero to store all new deltas externally.
+      </p>
+    </details>
+    <div class="story-arc" id="story">
+      <div class="label">How it evolved</div>
+      <h3>From a local block log to SQLite on R2</h3>
+      {story.map(([stage, copy]) => (
+        <div class="step">
+          <b class="label">{stage}</b>
+          <p>{copy}</p>
+        </div>
+      ))}
+    </div>
+    <div class="compare" id="tradeoffs">
+      <div class="label">Pros &amp; cons</div>
+      <h3>What Millefeuille brings — and what you give up</h3>
+      <div class="tradeoffs">
+        <article>
+          <h4>What you get</h4>
+          <ul>
+            {pros.map(([head, copy]) => (
+              <li>
+                <strong>{head}.</strong> {copy}
+              </li>
+            ))}
+          </ul>
+        </article>
+        <article>
+          <h4>What you give up</h4>
+          <ul>
+            {cons.map(([head, copy]) => (
+              <li>
+                <strong>{head}.</strong> {copy}
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
+      <div class="label alt-label">Choosing a storage model</div>
+      <h3>Compared to alternatives</h3>
+      {alternatives.map(([name, copy]) => (
+        <details>
+          <summary>{name}</summary>
+          <p>{copy}</p>
+        </details>
+      ))}
+    </div>
+    <Dialogue>
+      One owner can batch many writes. Only that owner can publish a new <code>head</code>. If R2 is
+      unreachable, the SQLite commit has to wait or fail.
+    </Dialogue>
+  </div>
+</section>
+<section class="band wrap" id="start">
+  <div class="section-head">
+    <div>
+      <div class="label">
+        <Icon name="terminal" />
+        Local experiment
+      </div>
+      <h2>Quick start</h2>
+    </div>
+    <Vignette motif="letter" />
+    <p>
+      Clone the <a href={repo}>engine repository</a> and run this in its root. You’ll need mise, Zig
+      0.17.1, Linux x86_64 and <code>libsqlite3-dev</code>.
+    </p>
+  </div>
+  <div class="command">
+    <code>mise run wipe:drill</code>
+    <button class="button" id="copy">
+      <Icon name="copy" />
+      <span aria-live="polite">Copy</span>
+    </button>
+  </div>
+  <p class="note">The local drill uses an in-memory object store. It needs no cloud credentials.</p>
+  <div class="releases">
+    <h3>Changelog</h3>
+    <div>
+      <b class="label">v1.0.0</b>
+      <p>
+        Remote volumes add one-round-trip inline commits, a SQLite VFS, background compaction and
+        cleanup, and wipe drills. The local node adds NBD, backup, replication and the read-only TUI.
+      </p>
+    </div>
+    <div>
+      <b class="label">v0.1.0</b>
+      <p>
+        The first standalone local engine shipped with snapshots, resumable compaction and crash
+        recovery.
+      </p>
+    </div>
+    <a href={repo + '/blob/shrek/CHANGELOG.md'}>Full changelog ↗</a>
+  </div>
+</section>
+<script>
+  let written = 0
+  let durable = 0
+  function report(message = '') {
+    document.getElementById('local-state')!.textContent =
+      `Visible ${written} · Durable ${durable}${message}`
+  }
+  document.getElementById('write')!.onclick = () => {
+    written++
+    report()
+  }
+  document.getElementById('flush')!.onclick = () => {
+    durable = written
+    report()
+  }
+  document.getElementById('crash')!.onclick = () => {
+    const lost = written - durable
+    written = durable
+    report(` · Lost ${lost}`)
+  }
+  const copy = document.getElementById('copy')!
+  copy.onclick = async () => {
+    const label = copy.querySelector('span')!
+    const command = document.querySelector('.command code')!
+    try {
+      await navigator.clipboard.writeText(command.textContent!)
+      label.textContent = 'Copied'
+    } catch {
+      const selection = window.getSelection()
+      selection?.selectAllChildren(command)
+      label.textContent = 'Copy manually'
+    }
+    setTimeout(() => (label.textContent = 'Copy'), 2400)
+  }
+</script>
+<style>
+  .map,
+  .experiment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .map h3,
+  .compare h3 {
+    margin-bottom: 18px;
+  }
+  .layer {
+    background: var(--paper);
+    text-align: center;
+    border: 1px solid var(--edge);
+    border-radius: 5px 7px 3px 4px;
+    padding: 14px 6px;
+    color: var(--ink);
+  }
+  .layer + .layer {
+    margin-top: 4px;
+    background: var(--wash);
+  }
+  .layer + .layer + .layer {
+    background: var(--track);
+  }
+  .map p {
+    margin: 20px 0 12px;
+  }
+  .experiment {
+    margin: 36px 0;
+    align-items: center;
+    background: var(--paper);
+    border-color: var(--edge);
+  }
+  .experiment .buttons {
+    gap: 10px;
+  }
+  .experiment p {
+    margin-top: 10px;
+  }
+  #local-state {
+    margin-top: 18px;
+  }
+  .story-arc,
+  .compare {
+    scroll-margin-top: 32px;
+  }
+  .story-arc,
+  .compare,
+  .releases {
+    margin-top: 60px;
+  }
+  .story-arc .label,
+  .compare .label {
+    margin-bottom: 12px;
+  }
+  .story-arc h3 {
+    margin-bottom: 20px;
+  }
+  .story-arc .step,
+  .releases div {
+    display: grid;
+    grid-template-columns: 25% 1fr;
+    gap: 15px;
+    align-items: start;
+    border-top: 1px solid var(--edge);
+    padding-block: 20px;
+  }
+  .story-arc .step .label {
+    margin-bottom: 0;
+  }
+  .tradeoffs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    border-top: 1px solid var(--edge);
+    padding-top: 24px;
+    margin-bottom: 48px;
+  }
+  .tradeoffs h4 {
+    margin: 0 0 14px;
+    font-size: var(--fs-body);
+    color: var(--ink);
+  }
+  .tradeoffs ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .tradeoffs li + li {
+    margin-top: 12px;
+  }
+  .tradeoffs strong {
+    color: var(--ink);
+  }
+  .alt-label {
+    margin-top: 12px;
+  }
+  .command {
+    display: flex;
+    background: var(--ink);
+    color: var(--paper);
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    border-radius: 8px 4px 9px 5px;
+  }
+  .command code {
+    background: none;
+    padding: 0;
+  }
+  .command code::before {
+    content: '$ ';
+    opacity: 0.75;
+  }
+  .releases h3 {
+    margin-bottom: 20px;
+  }
+  @media (max-width: 850px) {
+    .map,
+    .experiment,
+    .tradeoffs,
+    .story-arc .step,
+    .releases div {
+      grid-template-columns: 1fr;
+    }
+    .experiment {
+      gap: 18px;
+    }
+    .experiment .button,
+    .command .button {
+      padding: 7px 10px;
+    }
+    .command {
+      padding: 14px;
+    }
+  }
+</style>

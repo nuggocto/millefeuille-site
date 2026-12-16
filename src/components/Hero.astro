@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro'
+import Flight from './Flight.astro'
+import planet from '../hero.svg?raw'
+import lostArt from '../lost.svg?raw'
+const { lost = false } = Astro.props
+---
+
+<section class:list={['hero', { lost }]}>
+  <Flight />
+  <div class="wrap intro">
+    <div class="blurb">
+      <svg class="stardust" viewBox="0 0 520 132" fill="none" aria-hidden="true">
+        <use href="#aster" transform="translate(405 60) rotate(14) scale(.74)" />
+        <use href="#spark" x="480" y="106" />
+        <use href="#spark" x="287" y="27" />
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M319 88h.1m136-61h.1" />
+      </svg>
+      {lost ? (
+        <>
+          <div class="label">
+            <Icon name="bolt" />
+            ERROR 404 · ObjectNotFound
+          </div>
+          <h1>Empty shelf</h1>
+          <p>
+            This tray was never flushed to <code>head</code>.
+          </p>
+          <a href="/" class="button primary">
+            ← Back to start
+          </a>
+        </>
+      ) : (
+        <>
+          <div class="label">
+            <Icon name="layers" />4 KiB BLOCK STORAGE <i></i> ZIG
+          </div>
+          <h1>
+            Millefeuille
+            <svg class="flourish" aria-hidden="true" viewBox="0 0 460 26">
+              <path fill="#f3c450" d="M4 20Q201-9 450 10Q253 5 41 24L61 20Z" />
+              <path fill="none" stroke="#eeb536" stroke-width="1.3" d="M89 23Q273 3 437 14" />
+            </svg>
+          </h1>
+          <p>
+            A SQLite VFS and block engine in Zig. With one authorized owner and exclusive WAL + FULL,
+            every acknowledged commit survives a disk wipe if <strong>Cloudflare R2</strong> stays intact.
+          </p>
+          <div class="buttons">
+            <a class="button primary" href="#drill">
+              <Icon name="play" />
+              Play wipe drill
+            </a>
+            <a class="button" href="https://github.com/nuggocto/millefeuille/blob/shrek/docs/book.md">
+              <Icon name="book" />
+              Read the book ↗
+            </a>
+          </div>
+        </>
+      )}
+    </div>
+    <div
+      class="planet"
+      role="img"
+      aria-label={
+        lost
+          ? 'Mille holds a lantern beside an empty pastry shelf.'
+          : 'Mille, an alpine marmot in a pastry toque, checks his commit notebook on a layered planet. An R2 satellite carries the head ETag.'
+      }
+      set:html={lost ? lostArt : planet}
+    />
+  </div>
+</section>

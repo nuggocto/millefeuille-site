@@ -1,0 +1,17 @@
+<g class="satellite">
+  <g transform="translate(124 138) rotate(-22)" stroke-width="1.8">
+    <path fill="#ebbb56" d="M-51-4H48v8h-99Z"/>
+    <path fill="url(#coat)" d="M-63-14h32v29h-32ZM31-14h33v29H31Z"/>
+    <path fill="none" stroke="#fff9dc" stroke-width="1.1" d="M-53-13v27m11-27v27m84-27v27m11-27v27M-62-4h30m-30 9h30m64 0h30m0-9H32"/>
+    <path fill="url(#silk)" d="M-16-16H21v35h-37Z"/>
+    <path fill="url(#linen)" d="M-21-20h37v35h-37Z"/>
+    <path fill="none" d="M-13 5V-9Q1-11-3-4Q-4-2-12-2L-2 5M1-7Q6-13 9-8Q12-4 1 5H11M-3-20v-15"/>
+    <circle cx="-3" cy="-35" r="4" fill="#e36151"/>
+    <path fill="#ffefab" d="M-12 20H8Q-3 34-12 20Z"/>
+    <path class="signal" fill="none" stroke-width="1.4" d="M-10 32q8 6 16 0M-16 38q13 10 28-1"/>
+  </g>
+  <g transform="translate(151 191) rotate(-11)" stroke-width="1.3">
+    <path fill="#fff4cc" d="M-19-9 24-10 25 10-20 11-27 2Z"/>
+    <path fill="none" d="M-15-5V5m0-4q6-6 5 4m3-3q6 0 4-3-5-2-4 4 1 3 5 1m8-5q-5-2-5 4 0 4 5-1m0-4v7m8-11v11m0-6q-5-2-5 4 0 4 5-1m3-1 2 2 4-6"/>
+  </g>
+</g>

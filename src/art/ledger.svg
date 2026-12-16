@@ -1,0 +1,16 @@
+<g transform="rotate(-9 313 306)">
+  <path fill="#273f64" d="M241 268Q270 267 307 282Q340 265 368 274L362 341Q334 336 304 350Q265 332 237 335Z"/>
+  <path fill="url(#linen)" d="M243 269L251 260Q275 257 307 278Q333 258 363 265L366 275Q337 270 306 288Q276 270 243 269Z"/>
+  <path fill="none" stroke-width="1.2" d="M248 266q24 0 47 12m17 2q14-9 41-11M302 285l-2 61m11-59-2 60"/>
+  <path fill="none" stroke="#efc569" stroke-width="1.3" d="M249 276Q275 279 296 289L294 336Q272 327 244 327ZM316 289Q343 277 360 281L355 333Q337 332 315 339Z"/>
+  <use href="#aster" transform="translate(336 306) scale(.64)"/>
+  <path fill="#d76451" stroke-width="1.4" d="M319 342l-1 16 6-5 5 4 1-18Z"/>
+  <path fill="url(#silk)" d="M270 304L239 235 228 225 229 240 260 308Z"/>
+  <path fill="#fff1cc" stroke-width="1.2" d="M228 225l11 10-10 5Z"/>
+  <path fill="#33384a" d="M228 225l1 7 4-2Z"/>
+  <path fill="url(#fur)" d="M244 283Q221 285 224 305Q227 325 248 323Q273 319 268 307Q271 301 263 298Q264 290 254 292L246 295"/>
+  <path fill="url(#fur)" d="M386 284Q379 273 362 290Q348 285 347 295Q338 298 343 306Q340 319 366 321L386 313Z"/>
+  <path fill="none" stroke-width="1.3" d="M263 298l-8 4m13 5-8 4m87-16 7 3m-11 8 9 3"/>
+  <path fill="url(#coat)" d="M390 277Q420 293 395 318Q382 332 365 327L358 288 376 279"/>
+  <path fill="none" stroke-width="1.4" d="M367 289l5 36m7-41 8 3m-4-7 8 5m-4 32 6-4"/>
+</g>

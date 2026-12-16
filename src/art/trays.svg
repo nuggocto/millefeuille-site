@@ -1,0 +1,14 @@
+<defs>
+  <g id="tray" stroke-width="1.6">
+    <path fill="url(#crust)" d="M-25 6l1-15Q0-14 27-9l2 15Z"/>
+    <path fill="#fff0c7" stroke-width="1.1" d="M-24-5Q5-3 27-5V1Q0 3-25 1Z"/>
+    <path fill="#ca8553" d="M-31 6Q0 8 33 5l-4 6q-31 3-54 0Z"/>
+    <path fill="#fff8d8" stroke-width="1" d="M-7-9H8V8H-7Z"/>
+    <path fill="none" stroke-width="1" d="m-20-8 3-1m5 1 2-1m24 1 4-1m2 12h2m-40 1 2-1"/>
+  </g>
+</defs>
+<g transform="translate(201 364) rotate(-7)">
+  <use href="#tray"/><use href="#tray" transform="translate(-2 -22) rotate(4)"/>
+  <use href="#tray" transform="translate(1 -44) rotate(-3)"/>
+  <path stroke-width="1.6" fill="none" d="M-2-3l3-2v9m-3 0h6M-5-25q2-6 6-2 1 2-6 8h7M-2-48q8-3 5 2l-3 2q10 3-1 5"/>
+</g>

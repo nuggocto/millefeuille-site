@@ -1,0 +1,26 @@
+<g class="wash" fill="#87badf" filter="url(#wet)">
+  <path opacity=".32" d="M113 235Q113 149 212 117Q230 66 367 99Q445 58 492 108Q578 116 594 207Q638 228 595 333Q622 426 525 444Q506 548 366 527Q238 577 200 486Q93 488 104 379Q8 321 113 235Z"/>
+  <path opacity=".39" d="M84 300Q122 241 176 227L155 197Q165 135 261 153Q344 63 443 133Q452 101 531 165Q592 176 551 245Q643 327 529 382Q542 471 353 468Q281 532 186 460L179 412Q92 417 111 345Z"/>
+  <path opacity=".27" d="M96 328Q183 199 219 246L201 183Q329 107 382 181Q436 111 486 167Q561 166 546 196Q603 229 560 262Q558 355 483 359L205 375Q118 414 96 328Z"/>
+  <path opacity=".45" d="M62 294l22-22 9 25-15 17ZM189 130l10-17 20 1-4 13ZM466 473q60 0 74-24-49 61-74 24M399 90l49-20-23 27Z"/>
+</g>
+<g class="sky" color="#415675">
+  <g fill="#739dc0" opacity=".8" stroke="none">
+    <circle cx="200" cy="152" r="2"/><circle cx="422" cy="59" r="2.4"/><circle cx="74" cy="266" r="3"/>
+    <circle cx="177" cy="471" r="3"/><circle cx="178" cy="480" r="1.6"/><circle cx="541" cy="419" r="3.2"/>
+    <circle cx="606" cy="352" r="1.6"/><circle cx="483" cy="95" r="3.4"/><circle cx="579" cy="228" r="2.3"/>
+  </g>
+  <path fill="none" stroke="currentColor" stroke-width="3.3" stroke-dasharray=".1 43 1 26 .1 65" d="M104 230Q181 331 127 414M202 36Q130 290 232 453M465 83Q446 189 612 222T504 524M562 400Q374 654 126 486"/>
+  <use href="#aster" transform="translate(213 62) rotate(16) scale(.67)"/>
+  <use href="#aster" transform="translate(125 265) rotate(-13) scale(.8)"/>
+  <use href="#aster" transform="translate(85 412) rotate(21) scale(.55)"/>
+  <use href="#aster" transform="translate(500 131) rotate(-10) scale(1.05)"/>
+  <use href="#aster" transform="translate(586 313) rotate(17) scale(.69)"/>
+  <use href="#aster" transform="translate(525 487) rotate(12) scale(.89)"/>
+  <use href="#aster" transform="translate(210 524) rotate(-5) scale(.48)"/>
+  <use href="#spark" x="146" y="214"/><use href="#spark" x="189" y="259"/>
+  <use href="#spark" x="102" y="368"/><use href="#spark" x="152" y="503"/>
+  <use href="#spark" x="467" y="62"/><use href="#spark" x="450" y="173"/>
+  <use href="#spark" x="609" y="147"/><use href="#spark" x="542" y="349"/>
+  <use href="#spark" x="596" y="440"/><use href="#spark" x="452" y="539"/>
+</g>
