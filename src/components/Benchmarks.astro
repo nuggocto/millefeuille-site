@@ -107,7 +107,7 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
     <Chart
       title="SQLite commit"
       unit="p50 · ms"
-      max={1000}
+      max={1500}
       rows={tiers.map((t, i) => ({ name: sizes[i], value: t.commit_p50_ms }))}
     >
       DELETE + EXTRA used four remote flushes per commit. Exclusive WAL + FULL usually needed one.
@@ -120,8 +120,9 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
       max={4}
       rows={tiers.map((t, i) => ({ name: sizes[i], value: t.cold_p50_s }))}
     >
-      The new owner reads and claims <code>head</code>, fetches the base if present and replays the
-      deltas in order. Format v3 saves a GET for each delta stored inline.
+      The new owner reads <code>head</code>, fetches the base and replays external deltas in 8-way
+      concurrent batches before claiming <code>head</code>. Format v3 keeps inline deltas inside
+      <code>head</code>, saving a GET for each one.
     </Chart>
   </div>
   <div class="table-wrap">
@@ -212,7 +213,7 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
       R2 rejected stale writers with HTTP 412
     </div>
     <div>
-      <b>229/229 passed</b>Engine tests · Debug &amp; ReleaseSafe
+      <b>235/235 passed</b>Engine tests · Debug &amp; ReleaseSafe
     </div>
   </div>
   <details>

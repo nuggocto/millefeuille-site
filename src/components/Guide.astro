@@ -281,6 +281,15 @@ const alternatives = [
   <div class="releases">
     <h3>Changelog</h3>
     <div>
+      <b class="label">v1.1.0</b>
+      <p>
+        Remote open replays before claiming <code>head</code> with 8-way concurrent delta fetches,
+        inline-budget compaction cuts R2 calls across SQLite tiers, and the VFS adds handle
+        refcounting and dirty write coalescing. The local engine compacts <code>CowMap</code> pages
+        and hardens socket, replication and POSIX storage paths.
+      </p>
+    </div>
+    <div>
       <b class="label">v1.0.0</b>
       <p>
         Remote volumes add one-round-trip inline commits, a SQLite VFS, background compaction and
