@@ -49,16 +49,15 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
     <Chart
       title="Group commit on R2"
       unit="Flushes / s"
-      max={200}
-      reference={long.flushes_per_s}
+      max={120}
       rows={levels.map((l) => ({
         name: l.workers === 1 ? '1 writer' : String(l.workers),
         value: l.flushes_per_s,
       }))}
     >
-      <i class="dashed"></i> {long.flushes_per_s}/s sustained over {num(long.flushes)} flushes
-      (v1.0.0 run on a lower-RTT day). Each v1.1.0 bar covers {levels[0].flushes} flushes (4 batches
-      at {peak.workers} workers).
+      Each v1.1.0 bar covers {levels[0].flushes} flushes (4 batches at {peak.workers} workers). A
+      separate v1.0.0 endurance run on a lower-RTT day sustained {long.flushes_per_s}/s over{' '}
+      {num(long.flushes)} flushes (${long.cost_per_100k_usd.toFixed(3)}/100k in PUTs).
     </Chart>
     <Chart
       title="Class A requests"
@@ -264,16 +263,11 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
   .sub .table-wrap {
     margin-top: 24px;
   }
-  .dashed,
   .before,
   .after {
     display: inline-block;
     width: 19px;
     height: 10px;
-  }
-  .dashed {
-    border-top: 2px dashed var(--ink);
-    height: 5px;
   }
   .before {
     background: var(--gold);
