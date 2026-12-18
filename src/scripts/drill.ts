@@ -33,8 +33,8 @@ function render() {
         ? `Millefeuille acknowledged commit ${rows} after R2 accepted the new head.`
         : 'Ready. First wipe after commit 9.',
       wipe: `Hard kill at row ${rows}. Both disks are empty. Litestream uploads may still be pending.`,
-      takeover: 'GET head → PUT head (If-Match) claims a new epoch. Fresh owner takes over.',
-      restore: 'Millefeuille reads the base if present and replays committed deltas from R2…',
+      restore: 'GET head, fetch the base if present, and replay committed deltas from R2…',
+      takeover: 'PUT head (If-Match) claims a new epoch once state is verified. Fresh owner takes over.',
       verify: `Millefeuille · integrity_check = ok · ${rows}/${rows} rows verified.${done ? ' Drill complete.' : ''}`,
     }[phase],
   )
@@ -56,9 +56,9 @@ function render() {
 }
 
 function advance() {
-  if (phase === 'wipe') phase = 'takeover'
-  else if (phase === 'takeover') phase = 'restore'
-  else if (phase === 'restore') phase = 'verify'
+  if (phase === 'wipe') phase = 'restore'
+  else if (phase === 'restore') phase = 'takeover'
+  else if (phase === 'takeover') phase = 'verify'
   else if (rows === stops[kills]) {
     kills++
     phase = 'wipe'

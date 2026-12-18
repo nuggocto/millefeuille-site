@@ -47,7 +47,7 @@ const format = (n: number) => (decimals === undefined ? String(n) : n.toFixed(de
     ))}
     <div class="axis" aria-hidden="true">
       {[0, 1, 2, 3, 4].map((i) => (
-        <span>{(max * i) / 4}</span>
+        <span>{Number(((max * i) / 4).toFixed(2))}</span>
       ))}
     </div>
   </div>

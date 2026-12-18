@@ -53,7 +53,7 @@ const pros = [
 const cons = [
   [
     'Network latency',
-    `On the test connection, a single worker’s raw flush took ${single.p50_ms.toFixed(1)} ms at the median. The median SQLite commit in the container drill took ${drill.commit_p50_ms} ms.`,
+    `Commits wait on an R2 round trip, which varies with uplink RTT. On the residential test line, a single worker’s raw flush took ${single.p50_ms.toFixed(1)} ms at the median (v1.1.0), while the earlier v1.0.0 container drill saw ${drill.commit_p50_ms} ms per SQLite commit.`,
   ],
   [
     'Single-writer ownership',

@@ -56,13 +56,14 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
         value: l.flushes_per_s,
       }))}
     >
-      <i class="dashed"></i> {long.flushes_per_s}/s sustained over {num(long.flushes)} flushes. Each
-      shorter run covered {levels[0].flushes} flushes.
+      <i class="dashed"></i> {long.flushes_per_s}/s sustained over {num(long.flushes)} flushes
+      (v1.0.0 run on a lower-RTT day). Each v1.1.0 bar covers {levels[0].flushes} flushes (4 batches
+      at {peak.workers} workers).
     </Chart>
     <Chart
       title="Class A requests"
       unit="PUTs / flush"
-      max={2}
+      max={1.2}
       rows={levels.map((l) => ({
         name: l.workers === 1 ? '1 writer' : String(l.workers),
         value: l.puts_per_flush,
@@ -110,9 +111,9 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
       max={1500}
       rows={tiers.map((t, i) => ({ name: sizes[i], value: t.commit_p50_ms }))}
     >
-      DELETE + EXTRA used four remote flushes per commit. Exclusive WAL + FULL usually needed one.
-      If the delta fits within the shared 256 KiB inline budget, one conditional PUT updates <code>head</code>.
-      Otherwise the engine uploads the delta first, for two PUTs total.
+      DELETE uses rollback journals (EXTRA sync, 4 remote flushes per commit). Small through Giga
+      use Exclusive WAL + FULL with larger rows (0 B → 16 KiB) and stay near one R2 round trip
+      (~360–395 ms) while the delta fits in the 256 KiB inline budget.
     </Chart>
     <Chart
       title="Cold start after a wipe"
@@ -132,6 +133,8 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
           <th>SQLite tier</th>
           <th>Live MiB</th>
           <th>Commits</th>
+          <th>p99 (ms)</th>
+          <th>R2 calls</th>
           <th>Wipes</th>
           <th>Evictions</th>
           <th>Lost</th>
@@ -143,6 +146,8 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
             <th>{sizes[i]}</th>
             <td>{t.live_mib}</td>
             <td>{num(t.acknowledged)}</td>
+            <td>{num(Math.round(t.commit_p99_ms))}</td>
+            <td>{num(t.puts + t.gets + t.deletes)}</td>
             <td>{t.wipes}</td>
             <td>{num(t.cache_evictions)}</td>
             <td>{t.lost}</td>
@@ -152,9 +157,10 @@ const repo = 'https://github.com/nuggocto/millefeuille/blob/shrek/docs/'
     </table>
   </div>
   <Dialogue>
-    Giga had {num(giga.live_blocks)} live database blocks ({giga.live_mib.toFixed(1)} MiB). The{' '}
-    <strong>{(giga.cache_bytes!) / 1048576} MiB foreground block cache</strong> held{' '}
-    {num(giga.resident_blocks)} blocks. The rest spilled to a temporary file. The compaction worker,
+    Medium, Huge and Giga all capped the foreground block cache at{' '}
+    <strong>{(giga.cache_bytes!) / 1048576} MiB ({num(giga.resident_blocks)} blocks)</strong> and
+    spilled colder blocks to a temporary file. Giga (from the v1.0.0 run) held{' '}
+    {num(giga.live_blocks)} live blocks ({giga.live_mib.toFixed(1)} MiB); the compaction worker,
     metadata and SQLite used additional memory.
   </Dialogue>
   <div class="sub">
